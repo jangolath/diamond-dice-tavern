@@ -1,0 +1,27 @@
+name: Release
+on:
+  push:
+    tags: ["v*"]
+permissions:
+  contents: write
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+      - run: node --test
+      - name: Set version and URLs from the tag
+        run: node tools/stamp.mjs "$GITHUB_REF_NAME" "$GITHUB_REPOSITORY"
+      - name: Zip
+        run: |
+          cp module/module.json module.json
+          cd module && zip -r ../module.zip .
+      - name: Publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          case "$GITHUB_REF_NAME" in *-*) PRE=--prerelease ;; *) PRE= ;; esac
+          gh release create "$GITHUB_REF_NAME" module.json module.zip --verify-tag --generate-notes $PRE

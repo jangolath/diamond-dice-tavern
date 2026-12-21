@@ -1,0 +1,10 @@
+{
+  "DDTAVERN": {
+    "Protect": {
+      "Add": "Protect from D&D Beyond import",
+      "Remove": "Allow D&D Beyond import to change",
+      "Added": "{name} is now protected from D&D Beyond imports.",
+      "Removed": "{name} can be changed by D&D Beyond imports again."
+    }
+  }
+}
