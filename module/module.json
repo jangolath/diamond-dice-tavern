@@ -1,14 +1,42 @@
 {
   "id": "diamond-dice-tavern",
   "title": "Diamond Dice Tavern",
-  "description": "House tools for our dnd5e table. Right-click an item to protect it from being replaced or removed by a D&D Beyond character import.",
+  "description": "House tools for our dnd5e table: protect items from D&D Beyond character imports, and record problems for troubleshooting.",
   "version": "0.0.0",
   "url": "https://github.com/jangolath/diamond-dice-tavern",
-  "compatibility": { "minimum": "14", "verified": "14.371", "maximum": "14" },
-  "relationships": {
-    "systems": [{ "id": "dnd5e", "type": "system", "compatibility": { "minimum": "5.3.0", "verified": "5.3.3" } }],
-    "recommends": [{ "id": "ddb-importer", "type": "module" }]
+  "compatibility": {
+    "minimum": "14",
+    "verified": "14.371",
+    "maximum": "14"
   },
-  "esmodules": ["scripts/main.mjs"],
-  "languages": [{ "lang": "en", "name": "English", "path": "lang/en.json" }]
+  "relationships": {
+    "systems": [
+      {
+        "id": "dnd5e",
+        "type": "system",
+        "compatibility": {
+          "minimum": "5.3.0",
+          "verified": "5.3.3"
+        }
+      }
+    ],
+    "recommends": [
+      {
+        "id": "ddb-importer",
+        "type": "module"
+      }
+    ]
+  },
+  "esmodules": [
+    "scripts/main.mjs",
+    "scripts/recorder.mjs"
+  ],
+  "languages": [
+    {
+      "lang": "en",
+      "name": "English",
+      "path": "lang/en.json"
+    }
+  ],
+  "socket": true
 }

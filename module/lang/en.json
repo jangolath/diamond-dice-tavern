@@ -5,6 +5,10 @@
       "Remove": "Allow D&D Beyond import to change",
       "Added": "{name} is now protected from D&D Beyond imports.",
       "Removed": "{name} can be changed by D&D Beyond imports again."
+    },
+    "Recorder": {
+      "Name": "Troubleshooting recorder",
+      "Hint": "Keeps the last 300 warnings, errors, item clicks and charge changes in this world. It only watches, and never stores chat text or roll results. All connected players receive this list."
     }
   }
 }
