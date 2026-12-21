@@ -61,3 +61,37 @@ test("settings have text, and the log is hidden", () => {
   assert.ok(get(lang, registered.recorder.name)); assert.ok(get(lang, registered.recorder.hint));
   assert.equal(registered.log.config, false);
 });
+test("errors that are not Error objects get readable text", async () => {
+  const { errorText, packageOf } = await import("../module/scripts/recorder.mjs");
+  assert.equal(errorText(new Error("boom")), "boom");
+  assert.equal(errorText({ message: "plain" }), "plain");
+  assert.equal(errorText({ error: { message: "inner" } }), "inner");
+  assert.equal(errorText({ code: 7, detail: { deep: 1 } }), '{"code":7,"detail":"{…}"}');
+  assert.equal(errorText(null), "unknown error");
+  assert.ok(!errorText({ a: 1 }).includes("[object Object]"));
+  assert.equal(packageOf("at x (http://localhost:30000/modules/ddb-importer/dist/main.js:1:2)"), "ddb-importer");
+});
+test("console errors and memory jumps are recorded, and the console still prints", async () => {
+  const { watchLongJobs } = await import("../module/scripts/recorder.mjs");
+  settings.recorder = true; settings.log = [];
+  const printed = [], fakeConsole = { error: (...a) => printed.push(a) }, mem = { usedJSHeapSize: 500 * 1048576 };
+  const w = watchLongJobs({ console: fakeConsole, performance: { memory: mem }, every: 0 });
+  fakeConsole.error("DDB Importer | Munch failed", { status: 500 });
+  mem.usedJSHeapSize = 900 * 1048576; w.check();
+  mem.usedJSHeapSize = 950 * 1048576; w.check();
+  w.restore();
+  assert.equal(printed.length, 1);
+  const log = await saved();
+  assert.deepEqual(log.map((e) => e.kind), ["console", "memory"]);
+  assert.match(log[0].text, /Munch failed \{"status":500\}/);
+  assert.match(log[1].text, /900 MB \(was 500 MB\)/);
+});
+test("a crash that Foundry also prints to the console is recorded once", async () => {
+  const { watchLongJobs } = await import("../module/scripts/recorder.mjs");
+  settings.log = [];
+  const fakeConsole = { error: () => {} }, w = watchLongJobs({ console: fakeConsole, performance: {}, every: 0 });
+  listeners.error({ error: new Error("twice") });
+  fakeConsole.error("Error: twice", new Error("twice"));
+  w.restore();
+  assert.deepEqual((await saved()).map((e) => e.kind), ["crash"]);
+});

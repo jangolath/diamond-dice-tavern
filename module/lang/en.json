@@ -8,7 +8,7 @@
     },
     "Recorder": {
       "Name": "Troubleshooting recorder",
-      "Hint": "Keeps the last 300 warnings, errors, item clicks and charge changes in this world. It only watches, and never stores chat text or roll results. All connected players receive this list."
+      "Hint": "Keeps the last 300 warnings, errors, item clicks and charge changes in this world, including errors that long jobs such as DDB Muncher only print to the console, and big jumps in browser memory. It only watches, and never stores chat text or roll results. All connected players receive this list."
     }
   }
 }
