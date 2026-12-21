@@ -7,9 +7,10 @@ const getProperty = (o, k) => k.split(".").reduce((v, p) => v?.[p], o);
 let hook;
 const notes = [];
 globalThis.foundry = { utils: { getProperty } };
-globalThis.Hooks = { on: (name, fn) => { assert.equal(name, "dnd5e.getItemContextOptions"); hook = fn; } };
+const hooks = {};
+globalThis.Hooks = { on: (name, fn) => { hooks[name] = fn; if (name === "dnd5e.getItemContextOptions") hook = fn; } };
 globalThis.ui = { notifications: { info: (m) => notes.push(m) } };
-globalThis.game = { user: { isGM: true }, i18n: { format: (k, d) => getProperty(lang, k).replace("{name}", d.name) } };
+globalThis.game = { user: { isGM: true }, i18n: { format: (k, d) => Object.entries(d).reduce((t, [a, b]) => t.replace(`{${a}}`, b), getProperty(lang, k)) } };
 await import("../module/scripts/main.mjs");
 
 const makeItem = (flags = {}, extra = {}) => ({
@@ -42,4 +43,22 @@ test("hidden from players, sidebar items and compendiums", () => {
   game.user.isGM = false;
   assert.equal(menu(makeItem()).length, 0);
   game.user.isGM = true;
+});
+
+test("protect all: only hand-added, unprotected items, after a yes", async () => {
+  const { handAdded } = await import("../module/scripts/main.mjs");
+  const items = [makeItem({ ddbimporter: { id: 1 } }, { id: "a", name: "From DDB" }), makeItem({}, { id: "b", name: "Ring" }), makeItem({ ddbimporter: { ignoreItemImport: true } }, { id: "c", name: "Bow" }), makeItem({ "diamond-dice-tavern": {} }, { id: "d", name: "Book" })];
+  assert.deepEqual(items.filter(handAdded).map((i) => i.name), ["Ring", "Book"]);
+  const updates = [];
+  const actor = { name: "Lilyana", flags: { ddbimporter: { dndbeyond: {} } }, items, updateEmbeddedDocuments: async (_t, u) => updates.push(...u) };
+  globalThis.foundry.applications = { api: { DialogV2: { confirm: async () => answer } } };
+  game.i18n.localize = (k) => k; game.actors = { get: () => actor };
+  const opts = []; hooks.getActorContextOptions({}, opts);
+  const li = { closest: () => ({ dataset: { entryId: "x" } }) };
+  assert.equal(opts[0].visible(li), true);
+  var answer = false; await opts[0].onClick(null, li); assert.equal(updates.length, 0);
+  answer = true; await opts[0].onClick(null, li);
+  assert.deepEqual(updates, [{ _id: "b", "flags.ddbimporter.ignoreItemImport": true }, { _id: "d", "flags.ddbimporter.ignoreItemImport": true }]);
+  game.user.isGM = false; assert.equal(opts[0].visible(li), false); game.user.isGM = true;
+  actor.flags = {}; assert.equal(opts[0].visible(li), false);
 });

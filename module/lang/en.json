@@ -9,6 +9,13 @@
     "Recorder": {
       "Name": "Troubleshooting recorder",
       "Hint": "Keeps the last 300 warnings, errors, item clicks and charge changes in this world, including errors that long jobs such as DDB Muncher only print to the console, and big jumps in browser memory. It only watches, and never stores chat text or roll results. All connected players receive this list."
+    },
+    "ProtectAll": {
+      "Menu": "Protect hand-added items from D&D Beyond import",
+      "Title": "Protect hand-added items",
+      "Ask": "{count} items on {name} were added in Foundry. A D&D Beyond import can delete them. Protect all of them?",
+      "Done": "Protected {count} items on {name}.",
+      "None": "Nothing to protect on {name}: every item came from D&D Beyond or is already protected."
     }
   }
 }
