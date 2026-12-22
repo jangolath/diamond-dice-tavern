@@ -1,7 +1,7 @@
 {
   "id": "diamond-dice-tavern",
   "title": "Diamond Dice Tavern",
-  "description": "House tools for our dnd5e table: protect items from D&D Beyond character imports, and record problems for troubleshooting.",
+  "description": "House tools for our dnd5e table: protect items from D&D Beyond character imports, party-only chat (/party), and record problems for troubleshooting.",
   "version": "0.0.0",
   "url": "https://github.com/jangolath/diamond-dice-tavern",
   "compatibility": {
@@ -29,7 +29,8 @@
   },
   "esmodules": [
     "scripts/main.mjs",
-    "scripts/recorder.mjs"
+    "scripts/recorder.mjs",
+    "scripts/party-chat.mjs"
   ],
   "languages": [
     {
