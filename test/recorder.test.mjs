@@ -15,9 +15,12 @@ globalThis.game = {
   settings: { register: (_i, k, d) => { registered[k] = d; }, get: (_i, k) => settings[k], set: async (_i, k, v) => { settings[k] = v; } },
   socket: { emit: (...a) => sent.push(a), on: (n, f) => { sockets[n] = f; } },
 };
+// The recorder waits 3 s before saving; run its long timers 100 times faster so the suite takes under a second.
+const realTimeout = globalThis.setTimeout;
+globalThis.setTimeout = (f, ms = 0, ...a) => realTimeout(f, ms >= 1000 ? ms / 100 : ms, ...a);
 const { clean, append, record } = await import("../module/scripts/recorder.mjs");
 hooks.init(); hooks.ready();
-const saved = async () => { await new Promise((r) => setTimeout(r, 3200)); return settings.log; };
+const saved = async () => { await new Promise((r) => realTimeout(r, 120)); return settings.log; };
 
 test("cleans addresses, keys and markup", () => {
   assert.equal(clean("<b>Failed</b> https://x.com/a/b.json?token=abc123#z"), "Failed https://x.com/a/b.json");
